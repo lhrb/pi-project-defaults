@@ -2,68 +2,34 @@
 
 **Specify the guarantees. Delegate the mechanics.**
 
-Opinionated architecture and [Pi](https://pi.dev) instructions for AI-assisted projects—not an application scaffold, framework, or fixed stack.
-
-Distilled from [Lukas’s](https://github.com/lhrb) AI-assisted projects for fast feedback without sacrificing architectural judgment. README: AI-generated.
+Architecture guidance and [Pi](https://pi.dev) instructions for AI-assisted projects, not an application scaffold or a fixed stack.
 
 ## Approach
 
-Favor a working first version over exhaustive specifications. Humans own outcomes, consequential constraints, product policy, security, privacy, data lifecycle, and public compatibility. Agents choose internal implementation and routine UX defaults; revise defaults when results fall short.
+Build the smallest working change, try it, and iterate. When the next step is unclear, ask Pi to inspect the code and briefly explain what needs to change. If the main question is how a UI should feel, start with a preview and wire it up next.
 
-Develop bottom-up: grow structure with demonstrated needs, not unbounded generation.
+Humans make consequential product, security, privacy, data-lifecycle, and compatibility decisions. Agents choose internal design and routine UX defaults, then verify the change.
+
+This template evolved from a dedicated planning skill and workflow prompts toward direct requests and short feedback loops. See the Git history for earlier versions.
 
 ## Defaults
 
 | File | Purpose |
 |---|---|
-| [`architecture.md`](architecture.md) | Feature-first, hexagonal boundaries; portable domain, explicit mappings, inward dependencies. No unnecessary layers or files. |
-| [`AGENTS.md`](AGENTS.md) | Load architecture guidance; focused work, concise communication. |
-| [`.pi/agents/builder.md`](.pi/agents/builder.md) | Own internal design and routine UX; implement, review, verify; preserve valid guarantees. |
-| [`.pi/agents/test-writer.md`](.pi/agents/test-writer.md) | Minimal behavioral—not implementation—tests; signal over coverage counts. |
-| [`.pi/agents/doc-writer.md`](.pi/agents/doc-writer.md) | Condense docs for human review and agent handoff without losing context. |
-| [`.pi/skills/plan-feature/`](.pi/skills/plan-feature/SKILL.md) | Clarify consequential questions; plan minimal, independently verifiable slices without prescribing implementation. |
-| [`.pi/prompts/implement.md`](.pi/prompts/implement.md) | Deliver and verify one builder-led slice, with or without a plan. |
-| [`.pi/settings.json`](.pi/settings.json) | Load the required subagent extension. |
+| [`architecture.md`](architecture.md) | Feature-first structure, inward dependencies, and no unnecessary layers. |
+| [`AGENTS.md`](AGENTS.md) | Project instructions for focused work, verification, and concise communication. |
+| [`.pi/agents/builder.md`](.pi/agents/builder.md) | Implement and verify one bounded change. |
+| [`.pi/agents/test-writer.md`](.pi/agents/test-writer.md) | Write minimal behavioral tests. |
+| [`.pi/settings.json`](.pi/settings.json) | Load the [`@gotgenes/pi-subagents`](https://www.npmjs.com/package/@gotgenes/pi-subagents) extension. |
 
 ## Setup
 
-1. Select GitHub’s **Use this template**, or install from a local template checkout with Python 3.8+:
-
-   ```sh
-   mkdir new-repo-name
-   ./template/install.sh new-repo-name/
-   ```
-
-   `install.sh` requires an existing project directory. It copies missing defaults, adopts matching files, and reports differences without overwriting them. Run it for existing projects too, including those created with GitHub or `copy.sh`. Use `copy.sh` for a one-off copy without registration.
-
-2. Install Pi and configure a model provider. Optionally set `model` per agent; otherwise it inherits the parent model.
-3. Run `pi` from the project root. Review instructions and package declarations before granting project trust. Pi then installs configured [`@gotgenes/pi-subagents`](https://www.npmjs.com/package/@gotgenes/pi-subagents). Use `/reload` after edits.
-
-## Sync projects
-
-After testing a change in a project, copy it back to this template. Run these commands from the template directory:
+Use GitHub’s **Use this template**, or install the defaults into an existing directory from a local checkout with Python 3.8+:
 
 ```sh
-./update.sh                                      # Sync agents, prompts, and skills; skip local changes
-./update.sh --name glowkin --overwrite            # Replace managed .pi/ files in glowkin
-./update.sh --name glowkin --overwrite AGENTS.md  # Replace only AGENTS.md in glowkin
-./update.sh --name plugins,glowkin --overwrite --all # Replace all managed files in both projects
+./install.sh /path/to/project
 ```
 
-The template keeps absolute project paths and last-synced file hashes in its local, gitignored `.template-installs.json`. Missing or moved projects are reported without blocking other projects. Register a moved project at its new path with `install.sh`.
+Install copies missing defaults and registers the project without overwriting local changes. If you later run `./update.sh`, it syncs agent definitions to registered projects by default, skips local changes, and never deletes project files. Remove old prompt or skill files manually if you no longer want them.
 
-By default, `update.sh` syncs only files under `.pi/agents/`, `.pi/prompts/`, and `.pi/skills/`. It reports local edits and deletions but still syncs the remaining files across all registered projects. It leaves `AGENTS.md`, `architecture.md`, and `.pi/settings.json` alone.
-
-Use `--name` with one or more comma-separated project folder names to limit the update. Without it, all registered projects are included. Unknown or ambiguous names stop the update before it writes anything.
-
-`--overwrite` replaces local edits and restores local deletions in managed `.pi/` files, including `.pi/settings.json`, but does not touch local dependencies. Pass one or more exact template-relative file paths to replace only those files, or `--all` to also include `AGENTS.md` and `architecture.md`. Sync never deletes project files or replaces symlinks or directories. Install and update return a nonzero status if they skip a conflict, even if other files synced successfully.
-
-## Workflow
-
-**Clear outcome:** describe one usable slice to `builder` or use `/implement --direct "<outcome and constraints>"`. No plan required.
-
-**Need to plan:** use `/skill:feature-planner` when the first usable slice is unclear, dependencies need coordination, or a consequential choice blocks progress. Review the guarantees, assumptions, and blockers. Resolve consequential questions before implementation. If saved, run `/implement docs/features/<feature-name>/plan.md`. Run standalone probes only via `/experiment`.
-
-`builder` implements and verifies the slice. Use test-first or specialist handoffs when they add value. Mark planned work Done only after verification without attributable regressions. Try the result and explicitly start the next slice.
-
-Instructions neither enforce permissions nor guarantee correctness. Human review remains necessary.
+Install Pi, configure a model provider, and run `pi` from the project root. Review the project instructions and package declarations before trusting the project.
